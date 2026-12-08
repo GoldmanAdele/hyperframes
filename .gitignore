@@ -131,6 +131,11 @@ packages/studio/data/
 !.claude/skills/seam-craft
 !.claude/skills/captions-overlay
 !.claude/skills/oversized-cursor
+!.claude/skills/art-market-news
+!.claude/skills/the-money-behind-it
+!.claude/skills/where-finance-meets-art
+!.claude/skills/untold-economics-african-art
+!.claude/skills/rotating-slot
 
 .agents/*
 !.agents/skills
