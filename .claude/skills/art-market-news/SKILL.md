@@ -29,17 +29,48 @@ This skill builds the daily news reel. The talking head is the spine; B-roll and
 | **4 · Save-bait** | 70–80 s | A 2–3 item checklist card (paper card, Inter 600, tick boxes that check off 0.25 s apart). |
 | **5 · Loop line** | last 2 s | Re-ask the hook question. The last shot matches the first framing so the reel loops. |
 
+## Clean the take (before any graphics)
+
+A single whole-take Whisper pass **hides repeats and false starts**. It merges a repeated phrase into one stretched word, or drops it. Episode 15 shipped two of these:
+
+- A 2.56 s "62" was really "long ago, 62… long ago, 62".
+- A stray "The" was left before "These artifacts".
+
+So every take gets this pass:
+
+1. **First pass.** Transcribe the whole take with word timestamps. Cut silences of 0.35 s or more (`silencedetect=noise=-35dB:d=0.35`) to get the kept segments.
+2. **Second pass, per segment.**
+   - Re-transcribe **each kept segment on its own**, with `condition_on_previous_text=False` and a disfluency prompt such as `initial_prompt="Umm, let me think like, hmm... The the, these, uh, these artifacts."`.
+   - Any words this pass adds, compared with the first pass, are a repeat or a false start.
+3. **Flag the suspects.** In both passes, flag:
+   - Any word longer than `0.11 s × letters + 0.25 s`.
+   - Any 1–3-word phrase that appears twice within 4 s.
+   - Any word cut off at a segment edge.
+4. **Cut rule.**
+   - On a repeat, keep the **last complete attempt** and cut every earlier attempt whole.
+   - An abandoned phrase ("The artifacts will…") goes entirely, including a partial word at a segment edge.
+   - Segments start 0.08 s before the first kept word and end 0.08 s after the last.
+5. **Listen check.** Render the cut as audio only (ffmpeg `concat` of the kept segments) and re-transcribe it. The text must read as one clean sentence stream with no doubled words.
+6. **Report.** Before the render, list each spot removed (output time, what was said, what was kept) in the reply, so the person can confirm by ear.
+
+Build the captions **from the second-pass words**, never from the first pass.
+
 ## A-roll and camera
 
 - One continuous take, cut into **punch-in jump cuts**. Alternate 100% and 112–118% scale on every other cut so no two neighbouring shots share a framing.
-- Remove breaths and dead air. A cut lands 2–4 frames *before* the next word.
+- Remove breaths, dead air, repeats and false starts (see above). A cut lands 2–4 frames *before* the next word.
+- Punch in toward the face. Set the scale origin at the face's height (about 37% down in a seated selfie), not the frame centre.
 - The opening and closing shots use the same wide framing (the ceiling-cam idea from chloe.shih) so the loop is seamless.
 - No virtual shake and no zoom ramps on the A-roll.
 
 ## B-roll
 
-- **The window.** A feathered rectangle in the top half: 900×700 px, 24 px radius, 40 px edge feather, centred x, top edge at 180 px.
-  - A pill label sits on its bottom edge: Inter 600 26 px, tracked +0.08em, paper `#F4EFE6` at 85% opacity, ink text. The label names the place or the work: "SOTHEBY'S · NOV 2026".
+- **The window.** A feathered rectangle between the Day badge and the top of the head. Size it from the footage, not a fixed box.
+  - Measure where the head starts in a frame grab. Episode 15 (seated selfie): head top at about y 790, so the window was 840×380 at x 120, y 390.
+  - It must never cover the face.
+  - 24 px radius, 40 px edge feather.
+  - A pill label sits on its bottom edge: Inter 600 30 px (28 px is the readable floor), tracked +0.08em, paper `#F4EFE6` at 90% opacity, ink text. The label names the place or the work: "SOTHEBY'S · NOV 2026".
+- **Stand-in images.** If an image is not the actual object or event, its credit line starts with "Representative image · ". Every image carries its licence credit (Inter 400, 18–20 px, `data-layout-ignore` because it is attribution, not reading text).
 - **Timing.** The window opens on the **first syllable of the noun**: 0.2 s from opacity 0, scale 1.04, blur 6 px to 1 / 1 / 0. It holds 1.5–3 s, then hard-cuts out.
 - **Full-screen B-roll.** 0.5–1.5 s each. Use full-screen cutaways for a list of 3+ items (a wealth or price montage).
 - **Stills.** Every still pushes 6–10% over its hold (Ken Burns), with linear-ish ease `power1.inOut`.
@@ -52,8 +83,9 @@ This skill builds the daily news reel. The talking head is the spine; B-roll and
    - The stressed word is gold `#C8A96A`; the rest are white.
    - On the cut to the next beat the whole stack exits by hard cut.
 2. **Captions** (chriskohlernews karaoke).
-   - Inter 800, 60 px, white, shadow `0 2px 8px rgba(0,0,0,.45)`.
-   - 2–4 words, one line, centred at **66% height**.
+   - Inter 800, 54–60 px, white, on a dark rounded backing (`rgba(18,18,18,.62)`, radius 14 px). The backing is needed because the A-roll is often a light wall and a white top.
+   - 2–4 words, one line, at **68–70% height**, on the chest under the chin. The strict Reels line is 65%; accept that `outside_safe_zone` warning when the chin sits at 65%.
+   - Never end a line on a weak word (a, the, of, to, and, for, over…): carry it to the next line. Keep names whole ("First Nations").
    - The **active word** sits on a `#2F6BFF` rounded highlight (radius 10 px, padding 4/10 px) that **hops** word to word on the word timestamps, with no tween between words.
    - Lines hard-swap on phrase ends. Never split a name or a number across lines.
 3. **Punch words** (Archivo Black, caps, 140 px, white).
@@ -66,9 +98,10 @@ This skill builds the daily news reel. The talking head is the spine; B-roll and
 
 ## Day badge (always on)
 
-- Top-left at x 60, y 140.
-- A 1.5 px gold hairline box with 12/18 px padding.
-- Contents: "DAY 37" in Inter 600 30 px, tracking +0.2em, gold. Under it, "ART × MARKETS" in Inter 500 18 px at 70% white.
+- Top-left at x 120, **y 300**, clear of Instagram's top bar.
+- A 1.5 px gold hairline box with 12/18 px padding, on `rgba(18,18,18,.72)` so it reads over light walls.
+- Contents: "DAY 37" in Inter 700 30 px, tracking +0.2em, gold-bright. Under it, "ART × MARKETS" in Inter 700 22 px at 80% white.
+- The day number is a variable (`day`). If the take does not say "Day X of treating the art world like the stock market", the badge carries it alone. Do not fake the line in captions.
 - It enters at 0.3 s with opacity 0→1 and y 8→0 over 0.3 s `power2.out`, then holds for the whole reel.
 - It never animates again.
 
@@ -86,8 +119,15 @@ This skill builds the daily news reel. The talking head is the spine; B-roll and
 - Music bed is lo-fi or minimal, ducked under the voice.
 - A soft "tick" SFX on each number pop, and a whoosh only on the special transition.
 
+## Number cards
+
+- Cormorant Garamond old-style figures read wrongly at display size ("100" looks like "IOO").
+- Use `font-variant-numeric: lining-nums` for any number of 3+ digits, or any number starting with 1. Old-style figures are fine for "62".
+- Hold every card for at least 0.5 s plus 0.3 s per word on it.
+
 ## Checklist before render
 
+- [ ] The take was cleaned with the two-pass method: no repeats, no false starts, and the cut list was reported.
 - [ ] The hook is readable on frame 1, and the first visual change happens by 1.0 s.
 - [ ] Day badge number is correct.
 - [ ] Every $ figure is popped or stacked, and has a source on screen.
