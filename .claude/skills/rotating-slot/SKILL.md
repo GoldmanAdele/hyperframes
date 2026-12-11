@@ -82,6 +82,14 @@ Comment replies borrow chriskohlernews's one-actor, two-character skit and karao
   - A 2 px gold rule between the two lines draws in 0.4 s.
   - Hold the card ≥3 s.
 
+## Brand: logo and watermark (every episode)
+
+Use the same files and rules as `/art-market-news` (section "Brand"). The files are `.claude/skills/art-market-news/brand/logo.png` (the mask with the signature) and `brand/icon.png` (the mask alone). Copy both into the project's `assets/brand/`.
+
+- **Opening:** the full logo, top-left at x 120, y 300, about 200–230 px tall. It shows over the first beat (the first 2–5 s), entering at 0.1 s with opacity 0→1 and y 8→0. It fades out over 0.2 s at the cut. Start the opening text at y ≥ 560, or below the series badge if there is one.
+- **Watermark:** from the second beat until the end card. Use `icon.png` at 70 px tall and 40% opacity. It moves corner every 3 scenes: top-right (x 833, y 300) → bottom-right (x 833, y 1100) → top-left (x 120, y 300). Each move is a 0.15 s fade out, a set on the cut, then a 0.25 s fade in. Never place it bottom-left (labels and credits) or over a face or a caption.
+- **End card:** the full logo centred (about 260 px tall) above "NOT FINANCIAL ADVICE" (Inter 700 30 px, 80% white). Hold it ≥ 1.4 s past the last word. No watermark on the opening beat or the end card.
+
 ## Transitions
 
 - Hard cuts only.
@@ -89,8 +97,11 @@ Comment replies borrow chriskohlernews's one-actor, two-character skit and karao
 
 ## Checklist
 
+- [ ] Clean the take first, with the two-pass method in `/art-market-news` ("Clean the take"). Keep the last complete attempt, report the cut list, and build the captions from the second-pass words.
 - [ ] The question is first and the question is last, so the clip loops.
 - [ ] Every spoken name shows a picture within 0.2 s.
 - [ ] There are at most 4 emphasis moments, so each one stays special.
 - [ ] The waitlist CTA appears only in Format D, or as a single end line elsewhere.
 - [ ] `npx hyperframes lint` and `npx hyperframes check` pass.
+- [ ] Logo on the opening beat and the end card; watermark moving corner every 3 scenes.
+- [ ] **Frame approval before render.** Send labelled contact sheets (one frame per beat, plus opening and end close-ups) with any facts to flag, then stop. Render only after the person approves.
