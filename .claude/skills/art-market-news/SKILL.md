@@ -1,6 +1,6 @@
 ---
 name: art-market-news
-description: Edit style for the @goldmanadele "Art Market News" series (the daily "Day X of treating the art world like the stock market" talking head + B-roll reel, 60–90s, 1080×1920). Use when cutting, captioning or building graphics for a Day X news episode in HyperFrames. Encodes the Day badge, karaoke captions, B-roll windows, jump-cut pacing and loop ending. Read docs/style_guide.md for the research behind it.
+description: Edit style for the @goldmanadele "Art Market News" series (the daily "Day X of treating the art world like the stock market" talking head + B-roll reel, 60–90s, 1080×1920). Use when cutting, captioning or building graphics for a Day X news episode in HyperFrames. Encodes the brand logo open and close, the moving logo watermark, the Day badge, karaoke captions, B-roll windows, jump-cut pacing, the voiceover-only variant and the frame-approval gate. Read docs/style_guide.md for the research behind it.
 metadata:
   internal: true
 ---
@@ -22,12 +22,12 @@ This skill builds the daily news reel. The talking head is the spine; B-roll and
 
 | Beat | Time | What happens |
 |---|---|---|
-| **0 · Hook** | 0–3 s | Frame 1 already shows the hook line, built word by word (see Type). The first B-roll cutaway lands by 1.0 s. Spoken: "Day X of treating the art world like the stock market." |
+| **0 · Hook** | 0–3 s | Frame 1 already shows the full logo, the Day badge and the hook line, built word by word (see Type and Brand). The first B-roll cutaway lands by 1.0 s. Spoken: "Day X of treating the art world like the stock market." |
 | **1 · Headline** | 3–10 s | The news story in one sentence. The B-roll window opens on the key noun (the work, the auction house, the artist). |
 | **2 · The numbers** | 10–40 s | 2–3 figures. Each gets a **number pop**: Archivo Black or Cormorant 600 in gold, centred at 30–40% height, 0.15 s scale 0.92→1.0 with a blur of 8 px→0. |
 | **3 · Market read** | 40–70 s | The stock-market analogy, e.g. "this is a stock split", "this is an IPO". Stacked punch words, one per beat. |
 | **4 · Save-bait** | 70–80 s | A 2–3 item checklist card (paper card, Inter 600, tick boxes that check off 0.25 s apart). |
-| **5 · Loop line** | last 2 s | Re-ask the hook question. The last shot matches the first framing so the reel loops. |
+| **5 · End card** | last 2–4 s | The CTA ("Follow for your daily market read"), then the full logo, then "Not financial advice". Hold the card 1.4 s past the last word. Its background matches the first frame so the reel loops. |
 
 ## Clean the take (before any graphics)
 
@@ -96,14 +96,29 @@ Build the captions **from the second-pass words**, never from the first pass.
    - Source citation: Inter 400, 22 px, 60% white, bottom-left of the safe area, shown for ≥1.5 s with any figure.
 5. **Tags.** Outlined pills (2 px white stroke, 999 px radius, Inter 600 30 px) that pop in one by one, 0.12 s apart, with scale 0.8→1.0 `back.out(2)`.
 
-## Day badge (always on)
+## Brand: logo, Day badge and watermark (every episode)
 
-- Top-left at x 120, **y 300**, clear of Instagram's top bar.
-- A 1.5 px gold hairline box with 12/18 px padding, on `rgba(18,18,18,.72)` so it reads over light walls.
-- Contents: "DAY 37" in Inter 700 30 px, tracking +0.2em, gold-bright. Under it, "ART × MARKETS" in Inter 700 22 px at 80% white.
+The files live next to this skill: `brand/logo.png` (the mask with the "Goldman Adele" signature, transparent) and `brand/icon.png` (the mask alone, transparent). Copy both into the project's `assets/brand/`.
+
+**Opening (beats 1–2 only, about the first 5 s).**
+- **Full logo:** top-left at x 120, y 300, height 230 px. It enters at 0.1 s with opacity 0→1 and y 8→0. It fades out over 0.2 s as beat 2 starts.
+- **Day badge:** directly under the logo at x 120, y 552.
+  - A 2 px gold hairline box with 17/25 px padding, on `rgba(18,18,18,.72)`, radius 6.
+  - Line 1: "DAY 1" in Inter 700 42 px, tracking +0.2em, gold-bright.
+  - Line 2: "ART × FINANCE REPORT" in Inter 700 31 px, tracking +0.16em, at 85% white.
+  - It enters at 0.3 s and holds through beat 2, then leaves with the cut to beat 3. It does not stay on for the whole reel.
 - The day number is a variable (`day`). If the take does not say "Day X of treating the art world like the stock market", the badge carries it alone. Do not fake the line in captions.
-- It enters at 0.3 s with opacity 0→1 and y 8→0 over 0.3 s `power2.out`, then holds for the whole reel.
-- It never animates again.
+- Logo plus badge fill y 300–670, so the hook text and the first number card start at y ≥ 720.
+
+**Watermark (beat 3 to the beat before the end card).**
+- `brand/icon.png`, 70 px tall, at 40% opacity, in its own sub-composition on a track above the scenes and under the captions.
+- It moves corner **every 3 scenes**: top-right (x 833, y 300) → bottom-right (x 833, y 1100) → top-left (x 120, y 300) → repeat.
+- Each move is a 0.15 s fade out just before the scene cut, a `set` of left/top on the cut, then a 0.25 s fade back in.
+- Skip the bottom-left corner: the pill labels and image credits sit there.
+- No watermark on the opening beats or the end card, where the full logo already shows.
+
+**End card.**
+- "Follow for your" (serif) / *"daily market read"* (italic serif, gold), then the full logo centred under it (height 260 px, about y 800), then "NOT FINANCIAL ADVICE" (Inter 700 30 px at 80% white) under the logo.
 
 ## Transitions
 
@@ -119,6 +134,29 @@ Build the captions **from the second-pass words**, never from the first pass.
 - Music bed is lo-fi or minimal, ducked under the voice.
 - A soft "tick" SFX on each number pop, and a whoosh only on the special transition.
 
+## Voiceover-only episodes (no face footage)
+
+When the recording is audio only (Day 1, "Old Masters boom"):
+- Every frame is a full-bleed image with a Ken Burns push, or a card. Build the beats so they **tile the whole timeline** with no gaps: each beat ends where the next starts.
+- Aim for a change every 2–4 s. Use these card kinds:
+  - **Price path:** two years with their prices, plus a gold line drawing between them.
+  - **Estimate tag:** a dark box with a gold border, over the auction-house photo.
+  - **Sold-vs-estimate bars**, with a red "MISSED" stamp.
+  - **Stamps:** "REJECTED" then "RESTORED".
+  - **Big multipliers:** "3×".
+  - **Percentage ring:** "99%".
+  - **Compounding curve:** for an annual return.
+  - **Comparison chips:** stocks, bitcoin, savings.
+  - **Subtract checklist:** fees, insurance, storage.
+  - **Numbered buy rules.**
+- Images: the pill names the work or the place. Any image that is not the actual work in the news gets "Representative image · " before its credit.
+- Skip captions where a card already shows the same words: the hook, the Day title card, and a slam line like "Here's the irony".
+- Pauses: shorten every silence over 0.45 s to about 0.27 s, with 12 ms fades at each splice. Then loudnorm to -14 LUFS.
+
+## On-screen facts stay accurate
+
+If the voiceover misstates a figure or a currency (Day 1 said "$35 million" for a £35M sale), the card shows the **correct** figure. The captions still follow the speech. Flag the slip in the reply so the person can correct it in the post caption. Do not re-record or silently change what was said.
+
 ## Number cards
 
 - Cormorant Garamond old-style figures read wrongly at display size ("100" looks like "IOO").
@@ -129,8 +167,14 @@ Build the captions **from the second-pass words**, never from the first pass.
 
 - [ ] The take was cleaned with the two-pass method: no repeats, no false starts, and the cut list was reported.
 - [ ] The hook is readable on frame 1, and the first visual change happens by 1.0 s.
+- [ ] Logo and Day badge ("DAY X · ART × FINANCE REPORT") on beats 1–2; watermark moving corner every 3 scenes; logo on the end card above "Not financial advice".
 - [ ] Day badge number is correct.
 - [ ] Every $ figure is popped or stacked, and has a source on screen.
 - [ ] Nothing important sits in the bottom 420 px or the right 140 px.
-- [ ] The last line re-asks the hook, and the last framing matches the first.
+- [ ] The end card closes on the CTA and logo, and its background matches the first frame so the reel loops.
 - [ ] `npx hyperframes lint` and `npx hyperframes check` pass.
+- [ ] **Frame approval before render.**
+  - Snapshot one frame per beat, taken near the end of the beat so every element is on screen.
+  - Build labelled contact sheets (beat number, name and start time), plus close-ups of the opening and end card.
+  - Send them with the cut list and any facts to flag, then **stop**.
+  - Render the MP4 only after the person approves.
