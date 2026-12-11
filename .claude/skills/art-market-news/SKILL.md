@@ -157,13 +157,13 @@ When the recording is audio only (Day 1, "Old Masters boom"):
 
 `silencedetect` at -35 dB treats soft word endings, trailing consonants and quiet words as silence. In the Guggenheim Abu Dhabi episode (Day 1), shortening those "pauses" cut the ends off "opening", "network" and "institutions", and removed "on display" almost entirely. Dej heard it as the audio cutting out early. So:
 
-1. **Find pauses from the words, not from the level alone.** A pause is the gap between one word's end and the next word's start, in **both** transcription passes. Never shorten a gap that overlaps any word from either pass.
-2. **Guard the edges.** Keep at least 0.20 s after the end of the last word before a pause and 0.10 s before the next word starts. Only the middle of the gap can go.
-3. **Energy check on every span you remove.** Measure the peak RMS in 10 ms frames across the span. If any frame is above **-45 dBFS**, it holds speech or a breath into a word: do not remove that span.
+1. **Find pauses from the level, then guard them with word STARTS.** Whisper and Parakeet word *end* times run long and are not reliable, so a gap between word ends hides real pauses. Take quiet runs where every 10 ms frame is below **-45 dBFS** for at least 0.45 s, then check them against the word **start** times from **both** passes.
+2. **Guard the edges.** Removal starts no earlier than 0.20 s into the quiet run **and** no earlier than 0.55 s after the start of the last word before it (a soft word can sit below -45 dB: on Day 1, "in their work" was spoken under -45 dB and was nearly lost). Removal stops 0.10 s before the next word starts. Only the middle of the gap goes.
+3. **Level alone is not proof of silence.** If a word from either pass starts inside a quiet run, that run holds speech: shorten only the part after that word's guard, or keep the run whole.
 4. **Timestamp check.** After the cut, remap every word to the new clock. If two or more words land on the same time, or a word ends up shorter than 0.05 s, speech was removed: restore that pause.
 5. **Listen check covers it.** The re-transcription of the cleaned audio (step 5 of "Clean the take") must contain every word of the second pass, with no word cut short. Compare word lists, not just the text.
 6. **Report the shortened pauses** with the cut list: output time, how long the pause was, how long it is now. That lets the person check any spot by ear.
-7. **When the person flags a spot** (for example "it cuts out at 0:19"), map that time back to the original take, restore the **whole original pause** there, add any extra pause they ask for, and only re-time what comes after. Do not add pauses everywhere else.
+7. **When the person flags a spot** (for example "it cuts out at 0:19"), map that time back to the original take. Keep a longer tail there (0.35 s after the quiet run starts) and ease that pause to about **0.6 s** (0.27 s plus 0.2–0.5 s). A flat extra 1 s per spot, or per scene cut, felt too slow on Day 1. Re-time only what comes after. Do not add pauses everywhere else.
 
 ## On-screen facts stay accurate
 
