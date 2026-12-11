@@ -62,6 +62,10 @@ Aim for 45–58 s, so "60 seconds with" stays true.
 - **Punch-in.** 100% and 108% alternate piece by piece, which hides the jump cuts. Shoot for ~17–20 cuts/min.
 - **Host shots.** Crop the host's phone pickup tighter (115%), so the face sits above the label row.
 - **Sharpen.** A webcam enlarged ~1.8× is soft: add `unsharp=5:5:0.5` after scaling.
+- **Cut on silence, never on transcript times.** Whisper word times run up to ~0.25 s off, which clips sentence ends ("…whatever", "…example", "…by myself" in the pilot's first render). Read a 10 ms RMS envelope of the source. Move each out-point forward to the first 120 ms below -40 dB, plus 0.05 s. Move each in-point back to the last 60 ms gap below -38 dB, but never into the previous word. When a speaker has a constant noise bed (a phone pickup near a window), there is no such gap: end before the next word's start and fade in over 0.08 s.
+- **Complete sentences.** Every piece starts at a sentence or clause start ("So I even almost…", not "even almost…") and ends on the sentence's last word. Jump cuts inside a sentence are only for pauses.
+- **Verify by ear-proxy.** After rendering, transcribe the finished file and read it top to bottom. Every sentence must read complete, and every cut's 60 ms before the cut must be under about -35 dB. Re-run Whisper with a prompt holding the expected words before calling a word clipped (it heard "a present" for "percentage" without context).
+- **Noisy pickups.** Run `afftdn=nr=14:nf=-32` on a re-recorded question with background hiss before its loudness pass.
 - **Sync.** Snap every piece to whole output frames (30 fps) and build picture and sound as two concat chains of equal length. Otherwise sound drifts ~0.5 s over 14 cuts.
 
 ### Text on screen
@@ -136,6 +140,7 @@ Use the same files and rules as `/art-market-news` (section "Brand"). The files 
 - [ ] A spoken name shows a picture within 0.2 s when the person has supplied licensed images.
 - [ ] There are at most 4 emphasis moments besides a Format A hook, so each one stays special.
 - [ ] The waitlist CTA appears only in Format D, or as a single end line elsewhere.
+- [ ] No clipped words: cuts snapped to silence, and the render's own transcript reads as complete sentences.
 - [ ] `npx hyperframes lint` and `npx hyperframes check` pass.
 - [ ] Logo on the opening beat (Format A: the title card) and the end card; watermark moving corner every 3 scenes; no "NOT FINANCIAL ADVICE" on interviews.
 - [ ] **Frame approval before render.** Send labelled contact sheets (one frame per beat, plus opening and end close-ups) with any facts to flag, then stop. Render only after the person approves.
