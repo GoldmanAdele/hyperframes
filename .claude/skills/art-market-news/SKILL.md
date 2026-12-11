@@ -151,7 +151,19 @@ When the recording is audio only (Day 1, "Old Masters boom"):
   - **Numbered buy rules.**
 - Images: the pill names the work or the place. Any image that is not the actual work in the news gets "Representative image · " before its credit.
 - Skip captions where a card already shows the same words: the hook, the Day title card, and a slam line like "Here's the irony".
-- Pauses: shorten every silence over 0.45 s to about 0.27 s, with 12 ms fades at each splice. Then loudnorm to -14 LUFS.
+- Pauses: shorten every silence over 0.45 s to about 0.27 s, with 12 ms fades at each splice. Then loudnorm to -14 LUFS. **Never cut into speech** (see "Shortening pauses without clipping words").
+
+## Shortening pauses without clipping words
+
+`silencedetect` at -35 dB treats soft word endings, trailing consonants and quiet words as silence. In the Guggenheim Abu Dhabi episode (Day 1), shortening those "pauses" cut the ends off "opening", "network" and "institutions", and removed "on display" almost entirely. Dej heard it as the audio cutting out early. So:
+
+1. **Find pauses from the level, then guard them with word STARTS.** Whisper and Parakeet word *end* times run long and are not reliable, so a gap between word ends hides real pauses. Take quiet runs where every 10 ms frame is below **-45 dBFS** for at least 0.45 s, then check them against the word **start** times from **both** passes.
+2. **Guard the edges.** Removal starts no earlier than 0.20 s into the quiet run **and** no earlier than 0.55 s after the start of the last word before it (a soft word can sit below -45 dB: on Day 1, "in their work" was spoken under -45 dB and was nearly lost). Removal stops 0.10 s before the next word starts. Only the middle of the gap goes.
+3. **Level alone is not proof of silence.** If a word from either pass starts inside a quiet run, that run holds speech: shorten only the part after that word's guard, or keep the run whole.
+4. **Timestamp check.** After the cut, remap every word to the new clock. If two or more words land on the same time, or a word ends up shorter than 0.05 s, speech was removed: restore that pause.
+5. **Listen check covers it.** The re-transcription of the cleaned audio (step 5 of "Clean the take") must contain every word of the second pass, with no word cut short. Compare word lists, not just the text.
+6. **Report the shortened pauses** with the cut list: output time, how long the pause was, how long it is now. That lets the person check any spot by ear.
+7. **When the person flags a spot** (for example "it cuts out at 0:19"), map that time back to the original take. Keep a longer tail there (0.35 s after the quiet run starts) and ease that pause to about **0.6 s** (0.27 s plus 0.2–0.5 s). A flat extra 1 s per spot, or per scene cut, felt too slow on Day 1. Re-time only what comes after. Do not add pauses everywhere else.
 
 ## On-screen facts stay accurate
 
@@ -166,6 +178,7 @@ If the voiceover misstates a figure or a currency (Day 1 said "$35 million" for 
 ## Checklist before render
 
 - [ ] The take was cleaned with the two-pass method: no repeats, no false starts, and the cut list was reported.
+- [ ] No shortened pause clips a word: every removed span is below -45 dBFS and overlaps no word, no two words share a timestamp, and the cleaned audio re-transcribes with every word intact.
 - [ ] The hook is readable on frame 1, and the first visual change happens by 1.0 s.
 - [ ] Logo and Day badge ("DAY X · ART × FINANCE REPORT") on beats 1–2; watermark moving corner every 3 scenes; logo on the end card above "Not financial advice".
 - [ ] Day badge number is correct.
