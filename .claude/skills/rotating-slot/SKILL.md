@@ -80,7 +80,17 @@ Aim for 45–58 s, so "60 seconds with" stays true.
   - Put a dark gradient scrim behind them from y 700 to the bottom, so the edge never shows.
   - Words that the speaker reaches during an emphasis hold get their label right after it, never dropped.
 - **Exact words.** Captions follow the speaker's words. Correct proper names (Whisper hears "Sachi" for Saatchi). Where the two transcription passes disagree, keep the one that matches the audio.
-- **Names.** If the person supplies licensed images, cut a split screen on a spoken name (speaker on top, picture below, held 1–3 s). Without images, skip the split rather than invent one.
+- **Names: split-screen B-roll.**
+  - **When.** Cut on a spoken name only with images the person supplied or openly licensed ones. Without them, skip the split rather than invent one.
+  - **Layout.** Speaker on top, media in the bottom half (y 960–1920), a 3 px gold edge on the seam, hard cuts in and out.
+  - **Length.** Hold each shot 1.1–1.8 s; two shots can chain on one phrase ("Red Clay… and all these other projects").
+  - **Keep the face in frame.** While a split is up, lift the a-roll `y: -240` on the main timeline so the whole face sits in the top half.
+  - **Stills.** Push 1.00→1.06.
+  - **Video.** Pre-trim and crop each clip with ffmpeg (1080×960 for a split, 1080×1920 full-screen, 30 fps, muted). Place it as a timed `<video class="clip" muted>` on the main timeline, not inside a sub-composition.
+  - **Credit tag.** Inter 500, 20 px, on a 70% ink tag at the top-left of the media (y 976). Use "Place · Photo: Creator, licence, via Wikimedia Commons" or "Place · Footage: @handle". Keep the credit layer above the emphasis scrim.
+  - **Ending.** Footage that shows the closing line's meaning (the pilot: schoolchildren on the Red Clay train under "for future generations") can run full-screen behind the last emphasis.
+  - **Sourcing.** Ask Perplexity for a moment-by-moment table of direct file links, creators and licences, and ask the guest's studio for real footage. Download Wikimedia files through `upload.wikimedia.org/wikipedia/commons/thumb/<a>/<ab>/<File>/1280px-<File>` (falling back to 960px). Full-size files return 429 to automated clients. Don't use generic look-alikes (sack piles) where viewers would read them as the actual work.
+  - **Caption credits.** List every credit in the post caption too. Note that credit is not permission for footage copied from someone else's video.
 
 ### Before publishing
 

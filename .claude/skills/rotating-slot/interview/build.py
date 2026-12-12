@@ -68,7 +68,6 @@ EMPH = [
     ("e0", "The first work sold", "to the Saatchi Gallery", 0.05, T(974.48, 0) - 0.04, T(974.48, 0)),
     ("e0b", "I later had to", "buy that work back", T(974.48, 0), HOOK_END - 0.04, HOOK_END),
     ("e1", "I bought back", "my own work", T(954.20), T(956.60), T(955.68)),
-    ("e3", "starting to build", "Red Clay", T(982.26), T(984.5) + 0.05, T(984.5) + 0.05),
     ("e4", "building in Ghana", "for future generations", T(1012.46), AROLL, AROLL),
 ]
 
@@ -157,6 +156,58 @@ def labels():
     return comp("labels", css, html, js), groups
 
 
+# ---------- split-screen B-roll on spoken names (speaker top, picture bottom, hard cuts) ----------
+# (image, start, end, credit) ; credits per the licence doc, also listed in the post caption
+CART = "Footage: @fondationcartier"
+# (kind, file, start, end, credit, full) ; split = speaker top, media bottom; full = media over the whole frame
+SPLITS = [
+    ("img", "img/saatchi_portico.jpg", T(972.88), T(974.48) + 1.0, "Saatchi Gallery, London · Photo: Matt Brown, CC BY 2.0, via Wikimedia Commons", False),
+    ("vid", "broll/rc_drone_plane.mp4", T(982.26), T(983.40), f"Red Clay Studio, Tamale · {CART}", False),
+    ("vid", "broll/rc_drone_train.mp4", T(983.40), T(984.5) + 0.45, f"Red Clay Studio, Tamale · {CART}", False),
+    ("vid", "broll/kids_train.mp4", T(1012.46), AROLL, f"Red Clay Studio, Tamale · {CART}", True),
+]
+
+
+def broll():
+    """Stills, gold edge and credit tags. Videos are timed clips on the main timeline (see broll_videos)."""
+    css = """
+.sp { position: absolute; left: 0; right: 0; top: 960px; bottom: 0; overflow: hidden; opacity: 0; }
+.sp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.edge { position: absolute; left: 0; right: 0; top: 960px; height: 3px; background: var(--gold); opacity: 0; }
+.cr { position: absolute; left: 120px; top: 976px; max-width: 840px; font: 500 20px/1.3 "Inter", sans-serif; opacity: 0;
+  color: rgba(255,255,255,0.92); background: rgba(18,18,18,0.7); padding: 6px 10px; border-radius: 3px; }
+.cr.full { top: 1206px; }
+"""
+    html, js = [], []
+    for k, (kind, f, s0, s1, cr, full) in enumerate(SPLITS):
+        if kind == "img":
+            html.append(f'<div id="sp{k}" class="sp"><img id="sp{k}-i" src="assets/{f}" alt="" /></div>')
+            js.append(f'tl.set("#sp{k}", {{ opacity: 1 }}, {s0:.3f});')
+            js.append(f'tl.fromTo("#sp{k}-i", {{ scale: 1.0 }}, {{ scale: 1.06, duration: {s1 - s0:.3f}, ease: "none" }}, {s0:.3f});')
+            js.append(f'tl.set("#sp{k}", {{ opacity: 0 }}, {s1:.3f});')
+        if not full:
+            html.append(f'<div id="ed{k}" class="edge"></div>')
+            js.append(f'tl.set("#ed{k}", {{ opacity: 1 }}, {s0:.3f});')
+            js.append(f'tl.set("#ed{k}", {{ opacity: 0 }}, {s1:.3f});')
+        html.append(f'<div id="cr{k}" class="cr{" full" if full else ""}" data-layout-ignore>{cr}</div>')
+        js.append(f'tl.set("#cr{k}", {{ opacity: 1 }}, {s0:.3f});')
+        js.append(f'tl.set("#cr{k}", {{ opacity: 0 }}, {s1:.3f});')
+    return comp("broll", css, html, js)
+
+
+def broll_videos():
+    out = []
+    for k, (kind, f, s0, s1, cr, full) in enumerate(SPLITS):
+        if kind != "vid":
+            continue
+        box = "top: 0; height: 1920px;" if full else "top: 960px; height: 960px;"
+        out.append(
+            f'      <video id="bv{k}" class="clip" src="assets/{f}" muted playsinline data-start="{s0:.3f}" data-duration="{s1 - s0:.3f}" '
+            f'data-track-index="{7 + k}" style="position: absolute; left: 0; width: 1080px; {box} object-fit: cover; z-index: 2"></video>'
+        )
+    return out
+
+
 # ---------- title card, end card ----------
 def brand():
     css = """
@@ -219,15 +270,24 @@ def main():
     os.makedirs(f"{P}/compositions", exist_ok=True)
     lab, groups = labels()
     wm, wm_start = watermark()
-    files = {"emphasis": emphasis(), "labels": lab, "brand": brand(), "watermark": wm}
+    files = {"broll": broll(), "emphasis": emphasis(), "labels": lab, "brand": brand(), "watermark": wm}
     for k, v in files.items():
         open(f"{P}/compositions/{k}.html", "w").write(v)
     hosts = [
         host("labels", 0, AROLL, 2, 3).replace('data-track-index="2"', 'data-track-index="2" data-track-kind="captions"'),
+        host("broll", 0, AROLL, 6, 5),  # above the emphasis scrim so credits stay legible
         host("emphasis", 0, AROLL, 3, 4),
         host("watermark", wm_start, round(AROLL - wm_start, 3), 4, 5),
         host("brand", 0, TOTAL, 5, 6),
     ]
+    # during a split, lift the speaker so the whole face sits in the top half (face centre ~y 700 -> ~y 480)
+    lift = []
+    halves = [x for x in SPLITS if not x[5]]
+    for k, (_, _, s0, s1, _, _) in enumerate(halves):
+        if not any(abs(s0 - halves[j][3]) < 0.01 for j in range(k)):
+            lift.append(f'      tl.set("#aroll", {{ y: -240 }}, {s0:.3f});')
+        if not any(abs(s1 - halves[j][2]) < 0.01 for j in range(len(halves))):
+            lift.append(f'      tl.set("#aroll", {{ y: 0 }}, {s1:.3f});')
     index = f"""<!doctype html>
 <html lang="en">
   <head>
@@ -246,10 +306,12 @@ def main():
     <div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL}" data-width="{W}" data-height="{H}">
       <video id="aroll" class="clip" src="assets/aroll.mp4" muted playsinline data-start="0" data-duration="{AROLL}" data-track-index="0"></video>
       <audio id="vo" class="clip" src="assets/vo.m4a" data-start="0" data-duration="{AROLL}" data-track-index="1" data-volume="1"></audio>
+{chr(10).join(broll_videos())}
 {chr(10).join(hosts)}
     </div>
     <script>
       const tl = gsap.timeline({{ paused: true }});
+{chr(10).join(lift)}
       window.__timelines["main"] = tl;
     </script>
   </body>
